@@ -1,6 +1,6 @@
 # Tuskway plugin
 
-Your agents forget. Tuskway keeps the plan.  
+Spec-driven development for you and your coding agents.  
 [Start the 14-day trial, no card](https://tuskway.com/?utm_source=github&utm_medium=readme&utm_campaign=dist-dec26)
 
 One plugin folder, `plugins/tuskway`, for Claude Code, Cursor, Codex, Copilot CLI, Grok Build, OpenCode, and Pi. Grok Bot uses the Cursor install.
