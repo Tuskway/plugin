@@ -1,5 +1,8 @@
 # Tuskway plugin
 
+Your agents forget. Tuskway keeps the plan.  
+[Start the 14-day trial, no card](https://tuskway.com/?utm_source=github&utm_medium=readme&utm_campaign=dist-dec26)
+
 One plugin folder, `plugins/tuskway`, for Claude Code, Cursor, Codex, Copilot CLI, Grok Build, OpenCode, and Pi. Grok Bot uses the Cursor install.
 
 The plugin connects to the hosted MCP server at `https://tuskway.com/mcp`. Sign-in is OAuth in the client. The package contains no access tokens, hooks, rule files, or subagents.
