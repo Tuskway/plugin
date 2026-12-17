@@ -3,7 +3,7 @@
   "name": "com.tuskway/tuskway",
   "title": "Tuskway",
   "description": "Shared epic notebook for software teams: plan, design and tickets for agents and people.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "websiteUrl": "https://tuskway.com",
   "repository": {
     "url": "https://github.com/Tuskway/plugin",
