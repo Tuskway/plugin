@@ -1,5 +1,6 @@
 import {
   cpSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   readdirSync,
@@ -14,6 +15,21 @@ export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 export const defaultDest = path.join(repoRoot, "dist/claude");
 export const pluginSource = path.join(repoRoot, "plugins/tuskway");
 export const CLAUDE_REPO_URL = "https://github.com/Tuskway/plugin-claude";
+export const CLAUDE_DIRECTORY_URL = "https://claude.ai/customize/plugins/id/c7a463b1-b6c5-4164-8f39-5640d48973b6%40anthropic-plugin-directory";
+/** Claude-only copies of plugin files, laid over the copied tree. The Claude directory refuses commands, settings-file names and web addresses in skill text. */
+export const claudeOverrides = path.join(repoRoot, "claude-overrides");
+
+/** Words the Claude directory check flags in plugin.json and skills. Web addresses stay allowed in link fields and the README. */
+export const DIRECTORY_FLAGGED = [
+  /\binstall/i,
+  /\bcredentials?\b/i,
+  /\bnpx?\b/,
+  /\bnpm\b/,
+  /mcp\.json/,
+  /\$[A-Z_{]/,
+  /(^|\s)--[a-z]/,
+  /CLAUDE\.md|SessionStart|allowedTools/,
+];
 
 export const ALLOWED_EXTENSIONS = new Set([
   "md",
@@ -62,6 +78,8 @@ The Tuskway plugin for Claude Code. It connects to the hosted MCP server at \`ht
 \`\`\`
 
 Then sign in with \`/mcp\` and select \`plugin:tuskway:tuskway\`.
+
+Also listed in the Claude directory: ${CLAUDE_DIRECTORY_URL}
 
 Tuskway is a shared epic notebook for software teams. The package stores no access tokens.
 `;
@@ -203,8 +221,44 @@ function patchGeneratedPluginManifest(destPlugin) {
   const manifestPath = path.join(destPlugin, ".claude-plugin/plugin.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   manifest.repository = CLAUDE_REPO_URL;
+  // The Claude directory refuses a settings-file name in plugin.json; Claude Code finds .mcp.json at the plugin root by itself.
+  delete manifest.mcpServers;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
+}
+
+function applyClaudeOverrides(destPlugin) {
+  const listed = walkFiles(claudeOverrides);
+  if (listed.error) return [listed.error];
+  const errors = [];
+  for (const full of listed.files) {
+    const relative = posix(path.relative(claudeOverrides, full));
+    const target = path.join(destPlugin, relative);
+    if (!existsSync(target)) {
+      errors.push(`claude-overrides/${relative} has no matching plugin file`);
+      continue;
+    }
+    cpSync(full, target);
+  }
+  return errors;
+}
+
+export function directoryPolicyErrors(destPlugin) {
+  const listed = walkFiles(destPlugin);
+  if (listed.error) return [listed.error];
+  const errors = [];
+  for (const full of listed.files) {
+    const relative = posix(path.relative(destPlugin, full));
+    if (!relative.startsWith("skills/") && relative !== ".claude-plugin/plugin.json") continue;
+    const text = readFileSync(full, "utf8");
+    for (const pattern of DIRECTORY_FLAGGED) {
+      if (pattern.test(text)) errors.push(`${relative} contains text the Claude directory flags: ${pattern}`);
+    }
+    if (relative.startsWith("skills/") && /https?:\/\/|git@/.test(text)) {
+      errors.push(`${relative} contains a web address`);
+    }
+  }
+  return errors;
 }
 
 function rewriteCopiedSkill(destPlugin) {
@@ -250,6 +304,10 @@ export function buildClaude({ root = repoRoot, dest = defaultDest } = {}) {
   }
 
   errors.push(...rewriteCopiedSkill(destPlugin));
+  if (errors.length > 0) return { errors };
+
+  errors.push(...applyClaudeOverrides(destPlugin));
+  errors.push(...directoryPolicyErrors(destPlugin));
   if (errors.length > 0) return { errors };
 
   writeMarketplace(resolvedDest, version, description);
