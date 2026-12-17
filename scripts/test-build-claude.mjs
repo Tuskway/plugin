@@ -25,7 +25,7 @@ test("the Claude distribution keeps allowed types and drops scripts and SVG", ()
   try {
     const result = buildClaude({ root: repoRoot, dest });
     assert.deepEqual(result.errors, []);
-    assert.equal(result.version, "0.1.5");
+    assert.equal(result.version, "0.1.6");
     assert.deepEqual(claudeSafetyErrors(dest), []);
 
     const files = new Set(result.files);
@@ -52,7 +52,7 @@ test("the Claude distribution keeps allowed types and drops scripts and SVG", ()
 
     const plugin = JSON.parse(readFileSync(path.join(dest, pluginJson), "utf8"));
     assert.equal(plugin.name, "tuskway");
-    assert.equal(plugin.version, "0.1.5");
+    assert.equal(plugin.version, "0.1.6");
     assert.equal(plugin.mcpServers, undefined, "Claude Code finds .mcp.json by itself; the directory refuses the name in plugin.json");
     assert.deepEqual(directoryPolicyErrors(path.join(dest, "plugins/tuskway")), []);
     assert.equal(plugin.repository, "https://github.com/Tuskway/plugin-claude");

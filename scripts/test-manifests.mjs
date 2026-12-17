@@ -35,7 +35,7 @@ const registryDescription =
 const folderNote =
   "One plugin folder for the hosted Tuskway MCP server. Clients sign in with OAuth. Workflow skills live under skills/.";
 const demoRecordingUrl = "https://www.loom.com/share/3dfd1f25053748d391b94239b54ffc2e";
-const version = "0.1.5";
+const version = "0.1.6";
 const mcpUrl = "https://tuskway.com/mcp";
 const pluginSchemaUrl =
   "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
